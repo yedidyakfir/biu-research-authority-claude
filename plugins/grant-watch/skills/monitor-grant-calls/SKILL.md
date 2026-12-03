@@ -7,9 +7,9 @@ description: Monitor recurring grant programs for new calls, application opening
 
 Maintain a source-backed record of each grant **program** and its dated **call rounds**. The skill describes the monitoring decisions; a separate scheduled runner and durable state store are required for unattended daily operation. Use `set-up-grant-watch` to prepare and verify that automation. Read [the monitoring design](references/monitoring-design.md) before setting up a runner or changing its cadence.
 
-## Desktop development pilot override
+## BIU operational workflow
 
-For the BIU desktop pilot, first read [the Notion pilot contract](references/notion-pilot.md). Notion in the distinct department workspace is the durable store for configuration, findings, history and recipient policy. This supersedes the older SQLite design. Stop on missing or mismatched workspace access; do not use personal Notion or local business-state files as fallback. Email is draft-only until the sender and exact recipients are supplied and approved. Read the linked repository skill fresh each run; no marketplace release is needed for pilot edits.
+Run the scheduled or explicitly authorized live Grant Watch on the designated managed cloud. Start the normal workflow directly when authorized. For BIU operation, follow [the Notion pilot contract](references/notion-pilot.md). Notion in the distinct department workspace is the durable store for configuration, findings, history and recipient policy. This supersedes the older SQLite design. Stop on missing or mismatched workspace access; do not use personal Notion or local business-state files as fallback. Email is draft-only until the sender and exact recipients are supplied and approved. Read the linked repository skill fresh each run; no marketplace release is needed for pilot edits.
 
 ## Seed and verify
 
@@ -22,7 +22,7 @@ For the BIU desktop pilot, first read [the Notion pilot contract](references/not
 For operational full-coverage readiness or an explicitly activated resumable worker,
 use [operational coverage](references/operational-coverage.md). A bounded pilot
 slice cannot establish that all due records were checked. The coordinator copies
-configured limits without increasing them; validate capacity before production cutover.
+configured limits without increasing them. Keep the due-scope accounting and configured budgets.
 When `monitoring_cadence.coverage_mode = full_due_v1`, that operational route
 supersedes the pilot prefix and its legacy numeric caps. Read the current configured
 capacity envelope and complete the full due-key reconciliation; never substitute
@@ -50,7 +50,7 @@ If private configuration has `operational_catalog`, follow its compact active/du
 - Continue eligible independent work under the same date claim whenever the writer and effect fences allow it. Record permanent source or platform blocks with their exact reasons. Preserve those blocks without retrying them or counting them as successful checks.
 - If the run is still unfinished, save and verify a durable checkpoint with the date claim, frozen due keys, completed counts and receipts, pending or blocked work, exact outstanding effect keys, current request budget, and the next eligible retry time. Resume the same run after about two hours when the provider reset and authorized operating window allow it. Repeat from the verified checkpoint through local end of day. Keep exactly one writer and never start a second date claim, reset budgets, extend a source window without authorization, or replay work already reconciled.
 - At the end of the run date in the configured timezone, record an unfinished run as `failed` on its original Notion Run and persist and verify the specific reason, actual coverage, and outstanding effect state for Admin. Preserve verified audit results. If the failure marker cannot be saved safely, record and report the exact blocker. An administrative failure does not release an unresolved effect or authorize a duplicate write or digest.
-- Use the existing scheduler and authorized cloud route. If a same-day retry cannot run within the original scope and time limits, preserve the checkpoint and report the exact blocker. This policy does not activate an unverified runner or change a scheduled wake.
+- Use the existing scheduler and authorized cloud route. If a same-day retry cannot run within the original scope and time limits, preserve the checkpoint and report the exact blocker. Keep the configured scheduled wake.
 
 ## Coverage and escalation
 
