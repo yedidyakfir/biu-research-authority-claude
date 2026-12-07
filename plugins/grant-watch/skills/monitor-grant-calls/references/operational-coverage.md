@@ -18,6 +18,8 @@ view and checking its source and absence of filters. Budgets are copied verbatim
 from Configuration, including source pacing. The alternative `context` input is
 for isolated fixtures and capacity planning, not an override of live limits.
 
+For the managed cloud runner, the original dated checkpoint holds per-key evidence and reservations. Follow [Batch Notion requests](../SKILL.md#batch-notion-requests) for grouped lookup and readback. The native checkpoint-part instructions below apply to the legacy desktop transport.
+
 For subsequent actions pass the prior output's `state`, unchanged `context_hash`,
 and `event`. Persist checkpoints as bounded native pages linked to the same Run;
 local JSON is private scratch only. Read back each write-ahead admission before
@@ -45,8 +47,8 @@ must be verified before cutover; the CLI alone cannot prove a remote write.
    atomic Notion snapshot: a concurrent edit requires reconciliation/re-enumeration
    within the same budget before claiming exactness. Settings edits after the
    freeze apply at the next run unless the current plan is explicitly superseded.
-   Before each source check, read current target evidence and preserve verifier
-   rules; an updated/excluded/deleted target is an explicit reconciled outcome.
+   Read current target evidence in groups for the selected keys before source checks.
+   Preserve verifier rules and record updated, excluded or deleted targets explicitly.
 3. `action: lease` with `lease_id`, `batch_size`, `at` reserves pending due keys.
    Complete the census first so boundaries beyond the first page are visible.
    It prioritizes all known boundaries then oldest debt and the existing fair
@@ -68,13 +70,15 @@ must be verified before cutover; the CLI alone cannot prove a remote write.
    independently verify HTTP enforcement.
 5. Reuse an exact fetched response where applicable; do not collapse distinct
    rounds or equate URL reuse/HTTP200 with verified facts. Use the unchanged
-   `complete_attempt` verifier/outcome path; persist observations and native audit,
-   then read back. Only then use `action: complete` with `key`, same `run_key`,
+   `complete_attempt` verifier/outcome path. Checkpoint the outcome and verify
+   changed grant pages in groups. For a new managed-cloud check, use the original
+   Run page as `audit_url`. For a verified historical audit, retain its page URL.
+   Then use `action: complete` with `key`, same `run_key`,
    `result` (`checked`, `failed`, or `identity_only`), `audit_url`, `read_back: true`.
    Identity-only review is visible and does not assert a completed source check.
    Advance fairness only after actual outcome read-back; keep the legacy cursor.
-6. Save `coverage` in the **Notion-only** audit: stage due/checked/failed/identity/
-   in-flight/deferred, unknown unscanned, and malformed/conflicting counts.
+6. Save aggregate coverage on the original Run. Retain stage due/checked/failed/identity/
+   in-flight/deferred, unknown unscanned, and malformed/conflicting counts in the checkpoint.
    `total_due: null` means unknown. `all_due_attempted` can be true with failures;
    `verified_coverage_complete` cannot. Do not describe planning as actual checks.
 
